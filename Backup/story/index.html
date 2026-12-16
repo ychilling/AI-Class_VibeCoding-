@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>故事配音</title><style>body{font:1.2rem/1.6 system-ui,sans-serif;color:#182d39;background:#f4f1e8}main{max-width:42rem;margin:7vh auto;background:white;padding:2rem;border-top:7px solid #097363}button,input{font:inherit;margin:.3rem;padding:.4rem .7rem}button{cursor:pointer}small{display:block}</style></head>
+<body><main><h1>故事配音</h1>
+<p>末班車進站了。</p>
+<button id="a">試聽 A</button>
+<button id="b">試聽 B</button>
+<button id="stop">停止試聽</button>
+<p id="status" role="status">請選擇試聽 A 或 B。</p>
+<audio id="player" preload="auto"></audio>
+<small>同一故事的兩段原創配樂，請比較氣氛。</small>
+</main><script>
+const player = document.getElementById("player");
+const status = document.getElementById("status");
+let request = 0;
+async function playSample(label, file) {
+  const current = ++request;
+  player.pause();
+  player.src = file;
+  status.textContent = "載入試聽 " + label;
+  try {
+    await player.play();
+    if (current === request) status.textContent = "正在播放 " + label;
+  } catch (error) {
+    if (current === request) {
+      status.textContent = "無法播放 " + label + "。請確認已完整解壓縮，並以瀏覽器開啟網頁。";
+    }
+  }
+}
+document.getElementById("a").onclick = () => playSample("A", "audio-a.wav");
+document.getElementById("b").onclick = () => playSample("B", "audio-b.wav");
+document.getElementById("stop").onclick = () => {
+  request++;
+  player.pause();
+  player.currentTime = 0;
+  status.textContent = "已停止試聽";
+};
+player.onended = () => { status.textContent = "試聽結束，可以再播放 A 或 B。"; };
+</script></body></html>

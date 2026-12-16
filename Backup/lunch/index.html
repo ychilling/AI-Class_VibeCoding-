@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>午餐訂購清單</title><style>body{font:1.2rem/1.6 system-ui,sans-serif;color:#182d39;background:#f4f1e8}main{max-width:42rem;margin:7vh auto;background:white;padding:2rem;border-top:7px solid #097363}button,input{font:inherit;margin:.3rem;padding:.4rem .7rem}button{cursor:pointer}small{display:block}</style></head>
+<body><main><h1>午餐訂購清單</h1>
+<label>預算上限（元）<input id="budget" type="number" min="0" value="120"></label>
+<label><input id="avoid" type="checkbox" checked>不吃牛</label>
+<h2>可選餐點</h2><div id="list"></div>
+<h2>我的午餐（模擬選擇）</h2><p id="result" aria-live="polite"></p>
+<small>課堂虛構菜單，含牛欄位假設包含湯底及調味。實際訂餐請向店家確認成分。</small>
+</main><script>
+const menu = [
+  {name: "雞肉飯", price: 85, beef: false},
+  {name: "蔬菜麵", price: 100, beef: false},
+  {name: "牛肉麵", price: 120, beef: true},
+  {name: "烤魚飯", price: 150, beef: false},
+];
+const get = id => document.getElementById(id);
+function eligible() {
+  return menu.filter(d => d.price <= get("budget").valueAsNumber && !(get("avoid").checked && d.beef));
+}
+function refresh() {
+  const list = get("list");
+  list.replaceChildren();
+  const options = eligible();
+  get("result").textContent = "尚未選餐";
+  if (!options.length) list.textContent = "沒有符合條件的餐點，請調整條件或詢問店家。";
+  for (const dish of options) {
+    const choice = document.createElement("button");
+    choice.type = "button";
+    choice.textContent = dish.name + " " + dish.price + " 元";
+    choice.onclick = () => {
+      get("result").textContent = "已選：" + choice.textContent;
+    };
+    list.append(choice);
+  }
+}
+get("budget").oninput = refresh;
+get("avoid").onchange = refresh;
+refresh();
+</script></body></html>

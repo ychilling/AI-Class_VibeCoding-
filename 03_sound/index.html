@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>活動音控</title><style>body{font:1.2rem/1.6 system-ui,sans-serif;color:#182d39;background:#f4f1e8}main{max-width:42rem;margin:7vh auto;background:white;padding:2rem;border-top:7px solid #097363}button,input{font:inherit;margin:.3rem;padding:.4rem .7rem}button{cursor:pointer}small{display:block}</style></head>
+<body><main><h1>活動音控</h1>
+<button id="welcome">迎賓音樂</button>
+<button id="clap">掌聲</button>
+<button id="stop">停止播放</button>
+<p id="state" aria-live="polite">待命中</p>
+<audio id="player" preload="auto"></audio>
+<small>原創迎賓配樂與掌聲取樣音效。切換音效會停止上一段。</small>
+</main><script>
+const player = document.getElementById("player");
+const state = document.getElementById("state");
+let request = 0;
+
+async function playSound(file, label, loop) {
+  const current = ++request;
+  player.pause();
+  player.loop = loop;
+  player.src = file;
+  state.textContent = "載入" + label;
+  try {
+    await player.play();
+    if (current === request) state.textContent = "播放" + label;
+  } catch (error) {
+    if (current === request) state.textContent = "無法播放，請確認已完整解壓縮。";
+  }
+}
+document.getElementById("welcome").onclick = () => playSound("welcome.wav", "迎賓音樂", true);
+document.getElementById("clap").onclick = () => playSound("applause.wav", "掌聲", false);
+document.getElementById("stop").onclick = () => {
+  request++;
+  player.pause();
+  player.currentTime = 0;
+  state.textContent = "已停止";
+};
+player.onended = () => { state.textContent = "待命中"; };
+</script></body></html>

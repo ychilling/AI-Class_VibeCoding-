@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>訂餐系統</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f8f8;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 20px 0;
+        }
+        p {
+            font-size: 16px;
+            color: #555;
+        }
+        #lunch-menu {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 16px 0;
+        }
+        .lunch-option {
+            padding: 10px 14px;
+            cursor: pointer;
+        }
+        .lunch-option.selected {
+            color: white;
+            background-color: #0078d4;
+            border-color: #0078d4;
+        }
+        #order-status {
+            min-height: 24px;
+            font-weight: bold;
+        }
+        .lunch-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .quantity-input {
+            width: 70px;
+            text-align: center;
+        }
+        #order-dialog {
+            max-width: 420px;
+            width: calc(100% - 40px);
+        }
+        #order-dialog table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        #order-dialog th,
+        #order-dialog td {
+            border-bottom: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        #order-dialog tfoot td {
+            font-weight: bold;
+        }
+
+    </style>
+
+</head>
+<body>
+<h1 id="welcome-title">歡迎使用線上訂購系統！</h1>
+
+    <hr>
+    <p>今日午餐推薦:</p>
+<script>
+        const lunchOptions = [
+            { name: "牛肉麵", price: 120 },
+            { name: "雞肉飯", price: 85 },
+            { name: "炸醬麵", price: 90 },
+            { name: "蔬菜沙拉", price: 95 },
+            { name: "海鮮炒飯", price: 150 }
+        ];
+
+        const randomIndex = Math.floor(Math.random() * lunchOptions.length);
+        const recommendedLunch = lunchOptions[randomIndex];
+
+        document.write(`<p>今日推薦: ${recommendedLunch.name}</p>`);
+        console.log("今日午餐推薦已生成。");
+        document.write("<p>請選擇您想要的餐點，並點擊下方按鈕進行訂購。</p>");
+        document.write('<div id="lunch-menu"></div>');
+        document.write('<p id="order-status"></p>');
+        document.write(`
+            <dialog id="order-dialog">
+                <h2>訂單明細</h2>
+                <div id="order-details"></div>
+                <button type="button" id="close-order-dialog">關閉</button>
+            </dialog>
+        `);
+
+        const lunchMenu = document.getElementById("lunch-menu");
+        const selectedLunches = new Map();
+
+        lunchOptions.forEach(function(lunch) {
+            const item = document.createElement("div");
+            item.className = "lunch-item";
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "lunch-option";
+            button.textContent = lunch.name + " " + lunch.price + " 元";
+
+            button.addEventListener("click", function() {
+                const isSelected = this.classList.toggle("selected");
+                const quantityInput = item.querySelector(".quantity-input");
+
+                if (isSelected) {
+                    selectedLunches.set(lunch.name, { ...lunch, quantity: Number(quantityInput.value) });
+                } else {
+                    selectedLunches.delete(lunch.name);
+                }
+
+                updateStatus();
+            });
+
+            const quantityInput = document.createElement("input");
+            quantityInput.type = "number";
+            quantityInput.min = "1";
+            quantityInput.value = "1";
+            quantityInput.className = "quantity-input";
+            quantityInput.setAttribute("aria-label", lunch.name + "數量");
+
+            quantityInput.addEventListener("change", function() {
+                const quantity = Math.max(1, Number(this.value) || 1);
+                this.value = quantity;
+                if (selectedLunches.has(lunch.name)) {
+                    selectedLunches.get(lunch.name).quantity = quantity;
+                    updateStatus();
+                }
+            });
+
+            item.appendChild(button);
+            item.appendChild(quantityInput);
+            lunchMenu.appendChild(item);
+        });
+
+        function updateStatus() {
+            if (!selectedLunches.size) {
+                document.getElementById("order-status").textContent = "";
+                return;
+            }
+
+            const names = Array.from(selectedLunches.values())
+                .map(function(lunch) {
+                    return lunch.name + " x " + lunch.quantity;
+                });
+            document.getElementById("order-status").textContent =
+                "目前選擇：" + names.join("、");
+        }
+
+        window.getSelectedLunch = function() {
+            return Array.from(selectedLunches.values());
+        };
+    </script>
+<button id="mylist">訂餐</button>
+<script>
+    const orderButton = document.getElementById("mylist");
+    const orderStatus = document.getElementById("order-status");
+    const welcomeTitle = document.getElementById("welcome-title");
+
+// 滑鼠進入，標題改成英文
+welcomeTitle.addEventListener("mouseenter", function() {
+    this.textContent = "Welcome to our online ordering system!";
+});
+
+// 滑鼠離開，標題恢復中文
+welcomeTitle.addEventListener("mouseleave", function() {
+    this.textContent = "歡迎使用線上訂購系統！";
+});
+
+    // 按一下按鈕後，顯示訂餐成功訊息
+    orderButton.addEventListener("click", function() {
+        const selectedLunches = window.getSelectedLunch();
+        if (!selectedLunches.length) {
+            orderStatus.textContent = "請先選擇餐點！";
+            alert("請先選擇餐點！");
+            return;
+        }
+
+        let total = 0;
+        const rows = selectedLunches.map(function(lunch) {
+            const amount = lunch.price * lunch.quantity;
+            total += amount;
+            return `
+                <tr>
+                    <td>${lunch.name}</td>
+                    <td>${lunch.price} 元</td>
+                    <td>${lunch.quantity}</td>
+                    <td>${amount} 元</td>
+                </tr>
+            `;
+        }).join("");
+
+        document.getElementById("order-details").innerHTML = `
+            <table>
+                <thead>
+                    <tr>
+                        <th>名稱</th>
+                        <th>金額</th>
+                        <th>數量</th>
+                        <th>小計</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3">總金額</td>
+                        <td>${total} 元</td>
+                    </tr>
+                </tfoot>
+            </table>
+        `;
+
+        const orderDialog = document.getElementById("order-dialog");
+        if (typeof orderDialog.showModal === "function") {
+            orderDialog.showModal();
+        } else {
+            alert("訂單明細\n總金額：" + total + " 元");
+        }
+        orderStatus.textContent = "訂餐成功，訂單已送出";
+    });
+
+    document.getElementById("close-order-dialog").addEventListener("click", function() {
+        document.getElementById("order-dialog").close();
+    });
+    
+    
+</script>
+   
+
+
+</body>
+</html>
